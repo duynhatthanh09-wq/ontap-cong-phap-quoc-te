@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn thi Công pháp quốc tế</title>
+<style>
+:root{
+  --bg:#0f1724; --panel:#16213a; --panel2:#1d2b4a; --border:#2a3a5c;
+  --text:#e8edf6; --muted:#9fb0cc;
+  --gold:#d9a441; --green:#37b87a; --red:#e0556b; --blue:#4d8bff; --summary:#2f7d5b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.55;}
+header{position:sticky;top:0;z-index:50;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:12px 16px 0;}
+header h1{margin:0 0 2px;font-size:18px;}
+header .sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;}
+nav button{flex:0 0 auto;background:var(--panel);color:var(--muted);
+  border:1px solid var(--border);border-radius:10px;padding:8px 14px;
+  font-size:14px;cursor:pointer;white-space:nowrap;}
+nav button.active{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:600;}
+nav button.sum{color:#cfe8da;}
+nav button.sum.active{background:var(--summary);color:#fff;border-color:var(--summary);}
+.wrap{max-width:860px;margin:0 auto;padding:16px;}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:12px 14px;margin-bottom:14px;position:sticky;top:104px;z-index:40;}
+.bar.bottombar{position:static;margin-top:16px;}
+.bar .stat{font-size:14px;color:var(--muted);}
+.bar .stat b{color:var(--text);}
+.bar .spacer{flex:1;}
+.btn{border:none;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;font-weight:600;}
+.btn-shuffle{background:transparent;color:var(--gold);border:1px solid var(--gold);}
+.btn-submit{background:var(--blue);color:#fff;}
+.btn-reset{background:var(--panel2);color:var(--text);border:1px solid var(--border);}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:16px;margin-bottom:14px;}
+.qnum{color:var(--gold);font-weight:700;font-size:13px;margin-bottom:6px;}
+.qtext{font-weight:600;margin-bottom:12px;}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);
+  color:var(--text);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:14px;line-height:1.5;}
+.opt:hover{border-color:var(--gold);}
+.opt .lab{color:var(--gold);font-weight:700;margin-right:8px;}
+.opt.correct{background:rgba(55,184,122,.15);border-color:var(--green);}
+.opt.correct .lab{color:var(--green);}
+.opt.wrong{background:rgba(224,85,107,.15);border-color:var(--red);}
+.opt.wrong .lab{color:var(--red);}
+.opt.disabled{cursor:default;}
+.basis{margin-top:8px;font-size:13px;color:var(--gold);
+  border-left:3px solid var(--gold);padding:6px 10px;background:rgba(217,164,65,.08);
+  border-radius:0 8px 8px 0;display:none;}
+.basis.warn{color:var(--red);border-color:var(--red);background:rgba(224,85,107,.08);}
+.basis.show{display:block;}
+.result{background:var(--panel2);border:1px solid var(--border);border-radius:14px;
+  padding:16px;margin-bottom:14px;}
+.result .score{font-size:26px;font-weight:800;margin-bottom:4px;}
+.result.pass .score{color:var(--green);}
+.result.fail .score{color:var(--red);}
+.result .line{color:var(--muted);font-size:14px;margin-bottom:8px;}
+.result .wronglist a{color:var(--blue);cursor:pointer;display:inline-block;
+  margin:3px 6px 3px 0;text-decoration:underline;font-size:13px;}
+.search{width:100%;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+  font-size:14px;margin-bottom:14px;}
+mark{background:var(--gold);color:#1a1300;border-radius:3px;padding:0 2px;}
+.sum-correct{color:var(--green);font-weight:600;}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;
+  background:rgba(224,85,107,.18);color:var(--red);margin-left:6px;vertical-align:middle;}
+.hidden{display:none;}
+@media(max-width:560px){
+  .bar{top:112px;}
+  .wrap{padding:12px;}
+  header h1{font-size:16px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📘 Ôn thi Công pháp quốc tế</h1>
+  <div class="sub">Ngân hàng <b id="total"></b> câu · tự chấm điểm · chia theo phần để học</div>
+  <nav id="nav"></nav>
+</header>
+<div class="wrap" id="wrap"></div>
+
+<script>
+const QUESTIONS = [{"q": "Ranh giới phía trong thềm lục địa:", "opts": ["Ranh giới ngoài của vùng tiếp giáp lãnh hải", "Bờ biển", "Đường cơ sở", "Ranh giới phía ngoài của lãnh hải"], "correct": 3, "inferred": false, "note": ""}, {"q": "Trách nhiệm pháp lý quốc tế được hiểu là:", "opts": ["Hậu quả pháp lý bất lợi khi chủ thể luật quốc tế vi phạm luật quốc tế gây thiệt hại cho chủ thể khác, hoặc thực hiện các hành vi mà luật quốc tế không cấm nhưng gây thiệt hại cho các chủ thể khác", "Hậu quả pháp lý bất lợi", "Hậu quả pháp lý bất lợi khi chủ thể luật quốc tế vi phạm luật quốc tế gây thiệt hại cho chủ thể khác", "Hậu quả pháp lý bất lợi khi chủ thể luật quốc tế thực hiện các hành vi mà luật quốc tế không cấm nhưng gây thiệt hại cho các chủ thể khác"], "correct": 0, "inferred": false, "note": ""}, {"q": "Các yếu tố cấu thành quốc gia trong luật quốc tế được đề cập đến trong điều ước quốc tế nào dưới đây:", "opts": ["Công ước Viên về luật điều ước quốc tế năm 1969", "Công ước của Liên Hợp quốc về luật biển năm 1982", "Công ước Montevideo năm 1933", "Hiến chương Liên Hợp quốc năm 1945"], "correct": 2, "inferred": false, "note": ""}, {"q": "Biên giới của một quốc gia bao gồm:", "opts": ["Biên giới quốc gia trên bộ và biên giới trên biển", "Biên giới quốc gia trên bộ, biên giới trên biển, biên giới vùng trời và biên giới lòng đất", "Biên giới quốc gia trên bộ, biên giới vùng trời và biên giới lòng đất", "Biên giới quốc gia trên bộ, biên giới trên biển, biên giới vùng trời"], "correct": 1, "inferred": false, "note": ""}, {"q": "Trách nhiệm pháp lý chủ quan được xác định trên cơ sở:", "opts": ["Sự vi phạm pháp luật quốc tế", "Thiệt hại do hành vi vi phạm luật quốc tế", "Sự vi phạm pháp luật quốc tế dẫn đến thiệt hại và có mối liên hệ nhân quả giữa vi phạm và thiệt hại", "Mối liên hệ nhân quả giữa vi phạm và thiệt hại"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trụ sở của một cơ quan đại diện ngoại giao là:", "opts": ["Tất cả các trường hợp trên", "Bao gồm cả nhà ở của trưởng đoàn.", "Toà nhà hoặc bộ phận nhà cửa và đất đai thuộc nhà đó", "Được sử dụng cho chức năng ngoại giao"], "correct": 0, "inferred": false, "note": ""}, {"q": "Thành viên của một cơ quan đại diện ngoại giao là:", "opts": ["Tất cả các viên chức ngoại giao và nhân viên hành chính phục vụ", "Tất cả các viên chức ngoại giao, nhân viên hành chính kỹ thuật và nhân viên phục vụ", "Tất cả các viên chức ngoại giao và nhân viên hành chính kỹ thuật", "Tất cả các viên chức ngoại giao"], "correct": 1, "inferred": false, "note": ""}, {"q": "Cơ quan lãnh sự bao gồm mấy cấp?", "opts": ["Một", "Hai", "Bốn", "Ba"], "correct": 2, "inferred": false, "note": ""}, {"q": "Khi xác định đường cơ sở thẳng, quốc gia ven biển có thể không tuân thủ các điều kiện quy định của Công ước 1982 đối với một số khu vực, khi mà khu vực đó:", "opts": ["Có các đảo nhân tạo của quốc gia ven biển", "Những lợi ích kinh tế riêng biệt của khu vực đó mà tầm quan trọng của nó đã được một quá trình sử dụng lâu dài chứng minh rõ ràng", "Có một chuỗi đảo nằm sát ngay và chạy dọc theo bờ biển", "Có các thiết bị, công trình của quốc gia ven biển"], "correct": 1, "inferred": false, "note": ""}, {"q": "Nguyên tắc nào trong số các nguyên tắc dưới đây không phải là nguyên tắc cơ bản của luật quốc tế được nêu tại Tuyên bố ngày 24/10/1970", "opts": ["Bình đẳng về chủ quyền", "Tôn trọng chủ quyền quốc gia", "Cấm dùng vũ lực và đe dọa dùng vũ lực", "Tôn trọng các cam kết quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Thành viên trong gia đình của một viên chức ngoại giao bao gồm:", "opts": ["Vợ, chồng, con chưa thành niên sống cùng một hộ với viên chức ngoại giao", "Vợ, chồng, con chưa thành niên của viên chức ngoại giao", "Con chưa thành niên của viên chức ngoại giao", "Vợ hoặc chồng của viên chức ngoại giao"], "correct": 0, "inferred": false, "note": ""}, {"q": "Biển quốc tế là vùng biển:", "opts": ["Nằm ngoài nội thủy, lãnh hải, vùng đặc quyền kinh tế và vùng nước quần đảo của quốc gia quần đảo", "Nằm ngoài nội thủy, lãnh hải, thềm lục địa và vùng đặc quyền kinh tế của các quốc gia", "Nằm ngoài nội thủy, lãnh hải, vùng tiếp giáp lãnh hải và vùng nước quần đảo của quốc gia quần đảo", "Nằm ngoài nội thủy, lãnh hải, vùng tiếp giáp lãnh hải, vùng đặc quyền kinh tế của các quốc gia khác"], "correct": 1, "inferred": false, "note": ""}, {"q": "Chủ thể của điều ước quốc tế là:", "opts": ["Các quốc gia", "Các tổ chức quốc tế liên chính phủ, các quốc gia và các dân tộc đang đấu tranh giành quyền tự quyết", "Các chủ thể của luật quốc tế", "Các tổ chức quốc tế liên chính phủ và các quốc gia"], "correct": 2, "inferred": true, "note": "⚠ Đáp án SUY LUẬN – không có trong ngân hàng gốc, cần kiểm tra lại."}, {"q": "Những chủ thể nào phải gánh chịu trách nhiệm pháp lý quốc tế bao gồm?", "opts": ["Tổ chức quốc tế liên chính phủ", "Dân tộc đang đấu tranh giành quyền dân tộc tự quyết", "Tất cả các chủ thể của luật quốc tế", "Quốc gia"], "correct": 2, "inferred": false, "note": ""}, {"q": "Hành vi trái pháp luật quốc tế được chia thành mấy loại?", "opts": ["Ba loại", "Hai loại", "Bốn loại", "Năm loại"], "correct": 1, "inferred": false, "note": ""}, {"q": "Đường cơ sở thẳng của một quốc gia ven biển là:", "opts": ["Đường thẳng nối những điểm có tọa độ xác định nằm trên phần nhô ra xa nhất của bờ biển hoặc các đảo ven bờ", "Đường thẳng nối những điểm có tọa độ xác định nằm trên phần nhô ra xa nhất của bờ biển", "Đường thẳng nối những điểm có tọa độ bất kỳ", "Đường chạy dọc bờ biển tạo ra bởi ngấn nước thủy triều xuống thấp nhất trong năm"], "correct": 0, "inferred": false, "note": ""}, {"q": "Nhận định nào dưới đây là KHÔNG đúng:", "opts": ["Tổ chức quốc tế liên chính phủ có số lượng ít hơn các quốc gia", "Tổ chức quốc tế liên chính phủ có khả năng gánh chịu trách nhiệm pháp lý quốc tế do hành vi của tổ chức gây ra", "Tổ chức quốc tế liên chính phủ có chủ thể chủ yếu là các quốc gia độc lập có chủ quyền", "Tổ chức quốc tế liên chính phủ không thễ tham gia vào mọi quan hệ pháp lý quốc tế"], "correct": 0, "inferred": false, "note": ""}, {"q": "Quyền ưu đãi và miễn trừ ngoại giao là những quyền và ưu đãi đặc biệt mà nước nhận đại diện, trên cơ sở phù hợp luật pháp quốc tế dành cho:", "opts": ["Các viên chức ngoại giao", "Các cơ quan đại diện ngoại giao và các viên chức ngoại giao", "Các cơ quan đại diện ngoại giao và các viên chức, nhân viên của cơ quan", "Các cơ quan đại diện ngoại giao"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trường hợp nào dưới đây KHÔNG PHẢI là phương thức chấp nhận ràng buộc với một điều ước quốc tế", "opts": ["Gia nhập điều ước quốc tế", "Thông qua văn bản dự thảo điều ước quốc tế", "Phê duyệt điều ước quốc tế", "Phê chuẩn điều ước quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Hình thức thực hiện trách nhiệm pháp lý quốc tế phổ biến nhất là:", "opts": ["Bồi thường thiệt hại vật chất", "Khôi phục nguyên trạng", "Trừng phạt quốc tế", "Trả đũa"], "correct": 0, "inferred": false, "note": ""}, {"q": "Tư cách chủ thể của quốc gia xuất hiện khi:", "opts": ["Quốc gia đó nhận được sự công nhận của các quốc gia", "Khi quốc gia có đủ các yếu tố cấu thành quốc gia", "Khi thành lập được chính phủ", "Khi quốc gia thực hiện chủ quyền của mình"], "correct": 1, "inferred": false, "note": ""}, {"q": "Chủ thể nào dưới đây không được coi là chủ thể của vi phạm pháp luật quốc tế?", "opts": ["Quốc gia", "Dân tộc đang đấu tranh giành quyền dân tộc tự quyết", "Tổ chức quốc tế liên chính phủ", "Cá nhân"], "correct": 3, "inferred": false, "note": ""}, {"q": "Vùng lòng đất của quốc gia là:", "opts": ["Phần nằm dưới vùng đất và vùng nước của quốc gia", "Phần nằm dưới vùng nước của quốc gia", "Phần nằm dưới vùng đất của quốc gia", "Phần nằm dưới vùng thềm lục địa của quốc gia"], "correct": 0, "inferred": false, "note": ""}, {"q": "Các nguyên tắc pháp luật chung của luật quốc tế có vai trò:", "opts": ["Là nguồn cơ bản của luật quốc tế", "Là cơ sở để xác định giá trị pháp lý của các loại nguồn của luật quốc tế", "Là cơ sở xây dựng pháp luật quốc gia", "Làm sáng tỏ nội dung của các quy phạm luật quốc tế và là cơ sở để xây dựng các quy phạm luật quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Trách nhiệm pháp lý khách quan:", "opts": ["Là trách nhiệm vật chất đối với thiệt hại gây ra bởi các hành vi mà luật quốc tế cấm", "Trách nhiệm phi vật chất đối với thiệt hại gây ra bởi các hành vi mà luật quốc tế cấm", "Trách nhiệm phi vật chất đối với thiệt hại gây ra bởi các hành vi mà luật quốc tế không cấm", "Là trách nhiệm vật chất đối với thiệt hại gây ra bởi các hành vi mà luật quốc tế không cấm"], "correct": 3, "inferred": false, "note": ""}, {"q": "\"Công việc nội bộ\" là:", "opts": ["Việc thực hiện chức năng đối nội của một quốc gia", "Việc thực thi chủ quyền của mỗi quốc gia, bao gồm việc thực hiện chức năng đối nội và việc thực hiện chức năng đối ngoại.", "Việc thực hiện chức năng lập pháp", "Việc thực hiện chức năng đối ngoại của một quốc gia"], "correct": 1, "inferred": false, "note": ""}, {"q": "Vùng trời quốc gia là:", "opts": ["Khoảng không gian bao trùm trên vùng nước của quốc gia", "Khoảng không gian bao trùm trên vùng đất và vùng nước của quốc gia", "Khoảng không gian bao trùm trên vùng đất của quốc gia", "Khoảng không gian bao trùm trên vùng lòng đất của quốc gia"], "correct": 1, "inferred": false, "note": ""}, {"q": "Hình thức nào dưới đây là một phương tiện bổ trợ nguồn của luật quốc tế", "opts": ["Tập quán quốc tế", "Điều ước quốc tế song phương", "Văn bản pháp luật quốc gia", "Phán quyết của Tòa án Công lý quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Cơ quan đại diện ngoại giao của Việt Nam là:", "opts": ["Phái đoàn đại diện thường trực tại Liên Hợp quốc", "Lãnh sự quán", "Tổng lãnh sự quán", "Đại sứ quán"], "correct": 3, "inferred": false, "note": ""}, {"q": "Luật quốc tế điều chỉnh quan hệ nhiều mặt, trong đó chủ yếu là quan hệ chính trị giữa:", "opts": ["Các quốc gia và các tổ chức quốc tế liên chính phủ", "Các quốc gia, các tổ chức quốc tế liên chính phủ, các dân tộc đang đấu tranh giành quyền tự quyết và các thực thể đặc biệt của luật quốc tế", "Các quốc gia, các tổ chức quốc tế liên chính phủ, các dân tộc đang đấu tranh giành quyền tự quyết", "Các quốc gia"], "correct": 1, "inferred": false, "note": ""}, {"q": "Các quyền ưu đãi và miễn trừ mà một viên chức ngoại giao có được sẽ được từ bỏ nếu:", "opts": ["Nước cử đại diện tuyên bố từ bỏ một cách rõ ràng về việc đó", "Nước nhận đại diện chính thức từ bỏ", "Chính viên chức ngoại giao tuyên bố từ bỏ", "Khi viên chức ngoại giao bị truy tố về hình sự đối với một tội phạm nghiêm trọng"], "correct": 0, "inferred": false, "note": ""}, {"q": "Trong vùng lãnh hải, quốc gia ven biển có chủ quyền hòan tòan và đầy đủ vì", "opts": ["Quốc gia ven biển phải thừa nhận quyền đi qua của tàu thuyền nước ngoài", "Quốc gia ven biển không thừa nhận quyền đi qua không gây hại của tàu thuyền nước ngoài", "Quốc gia ven biển phải thừa nhận quyền đi qua không gây hại của phương tiện bay nước ngoài", "Quốc gia ven biển phải thừa nhận quyền đi qua không gây hại của tàu thuyền nước ngoài"], "correct": 3, "inferred": false, "note": ""}, {"q": "Quyền đi qua không gây hại:", "opts": ["Được áp dụng đối với tàu thuyền của mọi quốc gia", "Được áp dụng đối với tàu thuyền của các quốc gia thành viên của Công ước luật biển 1982", "Được áp dụng đối với tàu thuyền của các quốc gia có biển", "Được áp dụng đối với các tàu thuyền dân sự"], "correct": 0, "inferred": false, "note": ""}, {"q": "Trả đũa quốc tế:", "opts": ["Được áp dụng trong bất kỳ lĩnh vực nào của quan hệ quốc tế", "Khác với các hành vi không thân thiện trong luật quốc tế, chúng được áp dụng trong bất kỳ lĩnh vực nào của quan hệ quốc tế và trong trường hợp trách nhiệm vật chất và phi vật chất", "Được áp dụng trong trường hợp trách nhiệm vật chất và phi vật chất", "Khác với hành vi không thân thiện trong quan hệ quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Nói “quốc gia là một chủ thể cơ bản và chủ yếu của luật quốc tế” vì:", "opts": ["Quốc gia tham gia vào tất cả các lĩnh vực của quan hệ quốc tế, thành lập nên tổ chức quốc tế liên chính phủ và là chủ thể chủ yếu xây dựng pháp luật quốc tế", "Quốc gia là chủ thể không có chủ quyền", "Quốc gia là chủ thể duy nhất xây dựng pháp luật quốc tế", "Quốc gia là chủ thể duy nhất của luật quốc tế"], "correct": 0, "inferred": false, "note": ""}, {"q": "Cơ quan lãnh sự là:", "opts": ["Một cơ quan quan hệ đối ngoại ở trong nước", "Một cơ quan quan hệ đối ngoại đại diện cho quốc gia tại một tổ chức quốc tế", "Một cơ quan quan hệ đối ngoại của của một nước đặt ở nước ngoài nhằm thực hiện các chức năng lãnh sự trong một khu vực lãnh thổ của nước sở tại trên cơ sở thỏa thuận giữa hai quốc gia hữu quan", "Một cơ quan đại diện ngoại giao của một nước đặt ở nước ngoài"], "correct": 2, "inferred": false, "note": ""}, {"q": "Các phán quyết của tòa án quốc tế có vai trò:", "opts": ["Điều chỉnh tranh chấp giữa các quốc gia với các cá nhân", "Làm sáng tỏ nội dung của các quy phạm luật quốc tế", "Là cơ sở để xây dựng các quy phạm pháp luật quốc quốc gia", "Làm sáng tỏ nội dung của các quy phạm luật quốc tế, là Là cơ sở để xây dựng các quy phạm luật quốc tế và điều chỉnh tranh chấp giữa các quốc gia với nhau khi không có quy phạm luật quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Quyền năng chủ thể luật quốc tế của gia xuất hiện khi:", "opts": ["Quốc gia đó có lãnh thổ xác định", "Quốc gia đó có đủ các yếu tố cấu thành mà không phụ thuộc vào sự công nhận", "Quốc gia đó có dân cư ổn định", "Quốc gia đó thành lập chính quyền hợp pháp"], "correct": 1, "inferred": false, "note": ""}, {"q": "Những văn bản pháp lý dưới đây, văn bản nào KHÔNG phải là nguồn cơ bản của luật quốc tế:", "opts": ["Điều ước quốc tế đa phương", "Nghị quyết của Đại Hội đồng Liên Hợp quốc", "Hiến chương Liên Hợp quốc", "Hiến pháp của các quốc gia"], "correct": 3, "inferred": true, "note": "⚠ Đáp án SUY LUẬN – không có trong ngân hàng gốc, cần kiểm tra lại."}, {"q": "Bảo lưu điều ước quốc tế có thể được tiến hành vào thời điểm:", "opts": ["Chỉ ở giai đoạn đàm phán điều ước quốc tế", "Chỉ ở giai đoạn ký điều ước quốc tế", "Tất cả các giai đoạn của quá trình ký kết", "Chỉ ở giai đoạn phê chuẩn hoặc phê duyệt, gia nhập điều ước quốc tế"], "correct": 2, "inferred": false, "note": ""}, {"q": "Vùng đặc quyền kinh tế:", "opts": ["Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý tính từ ranh giới ngoài của lãnh hải.", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý kể từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý tính từ bờ biển.", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 24 hải lý, tính từ đường cơ sở dùng để tính chiều rộng lãnh hải."], "correct": 1, "inferred": false, "note": ""}, {"q": "Đường cơ sở thẳng của một quốc gia ven biển được áp dụng trong trường hợp", "opts": ["Bờ biển khúc khủyu, khoét sâu, lồi lõm hoặc có một chuỗi đảo nằm ven bờ hoặc địa hình bờ biển không ôn định", "Bờ biển khúc khủyu, khoét sâu, lồi lõm", "Địa hình bờ biển không ôn định", "Có một chuỗi đảo nằm ven bờ"], "correct": 0, "inferred": false, "note": ""}, {"q": "Sự đảm bảo thi hành luật quốc tế được thực hiện bởi", "opts": ["Các nước thành viên thường trực Liên Hiệp quốc", "Interpol", "Tòa án Quốc tế của Liên Hiệp quốc", "Tất cả các quốc gia và các chủ thể khác của luật quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Trường hợp nào thì nhà chức trách có thể yêu cầu mở ra để khám đối với một vai li ngoại giao:", "opts": ["Không có trường hợp nào", "Khi nhà chức trách của nước tiếp nhận có những lý do đúng đắn để nghi ngờ rằng trong va li có chứa những tài liệu không liên quan đến chức năng ngoại giao", "Khi trên vali không được niêm phong và không có dấu hiệu bên ngoài chứng tỏ đó là một va li ngoại giao", "Khi có sự chứng kiến của một đại diện có thẩm quyền của nước cử đại diện"], "correct": 0, "inferred": false, "note": ""}, {"q": "Tuyên bố bất tín nhiệm còn được gọi là tuyên bố:", "opts": ["Persona non grata", "Rebus sic stantibus", "Uti possidetis", "Pacta sunt servanda"], "correct": 0, "inferred": false, "note": ""}, {"q": "Nội thủy của một quốc gia ven biển là:", "opts": ["Toàn bộ phần nước biển nằm phía trong ranh giới ngoài của lãnh hải", "Toàn bộ phần nước biển bên ngoài bờ biển của quốc gia", "Toàn bộ phần nước biển nằm phía ngoài đường cơ sở dùng để tính chiều rộng lãnh hải", "Toàn bộ phần nước biển nằm phía trong đường cơ sở dùng để tính chiều rộng lãnh hải"], "correct": 3, "inferred": false, "note": ""}, {"q": "Liên Hiệp quốc là", "opts": ["Một siêu quốc gia", "Một tổ chức quốc tế liên chính phủ khu vực", "Một tổ chức quốc tế liên chính phủ toàn cầu", "Một tổ chức quốc tế phi chính phủ"], "correct": 2, "inferred": false, "note": ""}, {"q": "Quốc gia có nghĩa vụ chuyển hóa vào luật trong nước:", "opts": ["Tất cả những điều ước quốc tế", "Những điều ước quốc tế không trái pháp luật quốc gia mình", "Những điều ước quốc tế quan trọng mà mình ký kết hoặc tham gia", "Những điều ước quốc tế mà mình ký kết hoặc tham gia"], "correct": 3, "inferred": false, "note": ""}, {"q": "Điều kiện nào dưới đây không phải là điều kiện của một tàu quân sự:", "opts": ["Tàu thuyền thuộc lực lượng vũ trang và mang dấu hiệu bên ngoài đặc trưng của các tàu thuyền quân sự thuộc quốc tịch nước đó;", "Mang theo vũ khí", "Đoàn thủy thủ tuân theo các điều lệnh kỷ luật quân sự", "Do một sĩ quan hải quân chỉ huy, người này có tên trong danh sách các sĩ quan hay trong một tài liệu tương đương"], "correct": 1, "inferred": false, "note": ""}, {"q": "Người đứng đầu một cơ quan đại diện ngoại giao cấp đại sứ là:", "opts": ["Đại biện", "Tổng lãnh sự", "Đại sứ đặc mệnh toàn quyền", "Công sứ đặc mệnh toàn quyền"], "correct": 2, "inferred": false, "note": ""}, {"q": "Đối với trụ sở của một cơ quan đại diện ngoại giao nước ngoài thì chính quyền nước sở tại:", "opts": ["Có thể vào nếu người đứng đầu cơ quan đồng ý", "Không được phép vào trong mọi trường hợp", "Được phép vào nếu có hỏa hoạn hoặc một tai biến cần sự can thiệp khẩn cấp", "Tuỳ thuộc pháp sự thỏa thuận giữa nước cử đại diện và nước nhận đại diện"], "correct": 0, "inferred": false, "note": ""}, {"q": "Một điều ước quốc tế được ký giữa các chủ thể luật quốc tế không thể được coi là nguồn của luật quốc tế quốc tế nếu điều ước đó:", "opts": ["Phù hợp với pháp luật của các bên về thẩm quyền và thủ tục", "Trên cơ sở bình đẳng", "Trái với sự tự nguyện của các quốc gia", "Nội dung không trái với những nguyên tắc cơ bản của luật quốc tế"], "correct": 2, "inferred": false, "note": ""}, {"q": "Quyền đi qua không gây hại được áp dụng:", "opts": ["Đối với vùng nước nội thủy và lãnh hải", "Đối với vùng nước nội địa", "Đối với vùng nước lãnh hải", "Đối với vùng nước nội thủy"], "correct": 2, "inferred": false, "note": ""}, {"q": "Chiều rộng tối đa của thềm lục địa của một quốc gia ven biển là:", "opts": ["150 hải lý tính từ đường đẳng sâu 2.500 m hoặc 350 hải lý tính từ đường cơ sở", "300 hải lý tính từ đường cơ sở hoặc 100 hải lý tính từ đường đẳng sâu 2.500m", "350 hải lý tính từ đường cơ sở hoặc 100 hải lý tính từ đường đẳng sâu 2.500m", "200 hải lý tính từ đường cơ sở hoặc 350 hải lý tính từ đường cơ sở"], "correct": 2, "inferred": false, "note": ""}, {"q": "Luật quốc tế hiện đại được tính từ năm:", "opts": ["1945", "1990", "1917", "1905"], "correct": 2, "inferred": false, "note": ""}, {"q": "Đặc điểm nào là đặc điểm của vùng đặc quyền kinh tế", "opts": ["Quốc gia ven biển không có chủ quyền như đối với lãnh thổ", "Quốc gia ven biển có chủ quyền như đối với nội thủy và lãnh hải", "Quốc gia ven biển phải thừa nhận quyền đi qua không gây hại của tàu thuyền nước ngoài", "Quốc gia ven biển không có quyền nào đối với vùng này"], "correct": 0, "inferred": false, "note": ""}, {"q": "Chủ quyền quốc gia là:", "opts": ["Là quyền làm chủ của người dân của quốc gia", "Một thuộc tính chỉ có ở quốc gia", "Là thuộc tính của tất cả các chủ thể luật quốc tế", "Là đặc tính của Liên Hợp quốc"], "correct": 1, "inferred": false, "note": ""}, {"q": "Nguồn của luật quốc tế bao gồm:", "opts": ["Điều ước quốc tế và tập quán quốc tế", "Điều ước quốc tế, tập quán quốc tế và các án lệ của Tòa án quốc tế Liên Hợp quốc", "Điều ước quốc tế, tập quán quốc tế, án lệ của Tòa án quốc tế Liên hợp quốc, các công trình nghiên cứu, học thuyết của các luật gia danh tiếng về công pháp quốc tế", "Điều ước quốc tế, tập quán quốc tế, các nghị quyết của Đại hội đồng Liên Hợp quốc và các tổ chức liên chính phủ"], "correct": 0, "inferred": false, "note": ""}, {"q": "Biện pháp trừng phạt quốc tế cần đáp ứng những điều kiện gì?", "opts": ["Áp dụng trong t/h vi phạm nghiêm trọng luật quốc tế, gây ra thiệt hại vật chất và phi vật chất", "Có tính tập thể, áp dụng trong t/h vi phạm nghiêm trọng luật quốc tế, gây ra thiệt hại vật chất và phi vật chất và không cần đáp ứng tiêu chí tương xứng", "Có tính tập thể", "Không cần đáp ứng tiêu chí tương xứng"], "correct": 1, "inferred": false, "note": ""}, {"q": "Quyền đi qua không gây hại là hợp pháp nếu như nó đáp ứng các điều kiện:", "opts": ["Liên tục và nhanh chóng và không được làm phương hại đến hòa bình, trật tự và an ninh của quốc gia ven biển", "Không được dừng lại và thả neo và không được làm phương hại đến hòa bình, trật tự và an ninh của quốc gia ven biển", "Liên tục và nhanh chóng và không được dừng lại và thả neo", "Liên tục và nhanh chóng, không được dừng lại và thả neo, không được làm phương hại đến hòa bình, trật tự và an ninh của quốc gia ven biển và không được làm phương hại đến hòa bình, trật tự và an ninh của quốc gia ven biển"], "correct": 3, "inferred": false, "note": ""}, {"q": "Vùng tiếp giáp lãnh hải là:", "opts": ["Vùng biển nằm bên ngoài tiếp liền với lãnh hải có chiều rộng không quá 24 hải lý kể từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm bên ngoài tiếp liền với nội thủy có chiều rộng không quá 24 hải lý kể từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm bên ngoài tiếp liền với lãnh hải có chiều rộng không quá 12 hải lý kể từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm bên ngoài tiếp liền với lãnh hải có chiều rộng không quá 200 hải lý kể từ đường cơ sở dùng để tính chiều rộng lãnh hải."], "correct": 0, "inferred": false, "note": ""}, {"q": "Các nguyên tắc cơ bản của luật quốc tế:", "opts": ["Không có mối quan hệ tương hỗ với nhau", "Có mối quan hệ tương hỗ, có tính bao trùm và có giá trị bắt buộc chung đối với các chủ thể khi tham gia quan hệ pháp luật quốc tế", "Có tính bao trùm", "Có giá trị tham khảo"], "correct": 1, "inferred": false, "note": ""}, {"q": "Bảo lưu điều ước là tuyên bố của một quốc gia về việc", "opts": ["Loại trừ hiệu lực của một hoặc một số điều khoản của điều ước", "Loại trừ hoặc thay đổi hiệu lực của một hoặc một số điều khoản của điều ước", "Thay đổi hiệu lực của điều ước đó", "Loại trừ hoặc thay đổi hiệu lực của những điều khoản cơ bản"], "correct": 1, "inferred": false, "note": ""}, {"q": "Khái niệm \"bình đẳng về chủ quyền\" trong luật quốc tế có nghĩa là", "opts": ["Các quốc gia bình đẳng về nghĩa vụ khi tham gia vào các lĩnh vực của đời sống quốc tế", "Các quốc gia có địa vị pháp lý ngang nhau trong quan hệ quốc tế,", "Tất cả các trường hợp trên", "Các quốc gia bình đẳng về quyền khi tham gia vào các lĩnh vực của đời sống quốc tế"], "correct": 2, "inferred": false, "note": ""}, {"q": "Chiều rộng tối đa của nội thủy là:", "opts": ["24 hải lý tính từ bờ biển", "Phụ thuộc vào đường cơ sở", "12 hải lý tính từ bờ biển", "200 hải lý tính từ bờ biển"], "correct": 1, "inferred": false, "note": ""}, {"q": "Nếu dựa vào căn cứ xác định trách nhiệm, trách nhiệm pháp lý quốc tế được chia thành:", "opts": ["Ba loại", "Năm loại", "Hai loại", "Bốn loại"], "correct": 2, "inferred": false, "note": ""}, {"q": "Chủ quyền quốc gia đối với lãnh thổ được xác định trên nguyên tắc:", "opts": ["Quyền chiến tranh", "Phát hiện đầu tiên", "Chiếm hữu thực sự", "Chiếm hữu về danh nghĩa"], "correct": 2, "inferred": false, "note": ""}, {"q": "Biên giới quốc gia trên biển giữa hai quốc gia đối diện nhau là do:", "opts": ["Do Tòa án Quốc tế quy định", "Liên Hiệp quốc quy định", "Bất kỳ một quốc gia nào quy định", "Do hai quốc gia đó thỏa thuận quy định"], "correct": 3, "inferred": false, "note": ""}, {"q": "Những nhận định nào dưới đây là ĐÚNG", "opts": ["Tất cả các điều ước quốc tế đều phải trải qua các giai đoạn ký kết giống nhau", "Mọi sự thỏa thuận giữa các chủ thể luật quốc tế đều là các điều ước quốc tế", "Phê duyệt điều ước quốc tế là bước tiếp theo của phê chuẩn điều ước quốc tế", "Điều ước quốc tế khác với luật điều ước quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Khi một viên chức ngoại giao trở về nước cử đại diện thì viên chức ngoại giao đó:", "opts": ["Không được hưởng quyền ưu đãi và miễn trừ ngoại giao", "Vẫn được hưởng quyền ưu đãi và miễn trừ ngoại giao", "Được hưởng quyền ưu đãi và miễn trừ ngoại giao nhưng phải do nước nhận đại diện đồng ý", "Được hưởng quyền ưu đãi và miễn trừ ngoại giao trong vòng 3 tháng"], "correct": 0, "inferred": false, "note": ""}, {"q": "Đặc điểm nào KHÔNG phải là đặc điểm của tổ chức quốc tế liên chính phủ", "opts": ["Có quyền năng chủ thể", "Do các quốc gia thành lập", "Tham gia vào tất cả các quan hệ quốc tế", "Có cơ cấu tổ chức"], "correct": 2, "inferred": false, "note": ""}, {"q": "Khi nào thì việc sử dụng vũ lực được coi là hợp pháp trong luật quốc tế", "opts": ["Chỉ khi nào Hội đồng Bảo an Liên Hiệp quốc chấp thuận", "Trong trường hợp tự vệ hoặc trên cơ sở nghị quyết của Hội đồng Bảo an Liên Hiệp quốc", "Chỉ trong trường hợp tự vệ", "Chỉ khi được 2/3 quốc gia thành viên của Liên Hợp quốc đồng ý"], "correct": 1, "inferred": false, "note": ""}, {"q": "Phương tiện bay nước ngoài:", "opts": ["Có quyền bay qua không gây hại trên vùng trời phía trên lãnh hải và nội thủy nhưng phải xin phép trước quốc gia ven biển", "Không có quyền bay qua không gây hại trên vùng trời phía trên nội thủy nhưng có quyền bay qua không gây hại trên vùng trời phía trên lãnh hải", "Không có quyền bay qua không gây hại trên vùng trời phía trên lãnh hải và nội thủy", "Có quyền bay qua không gây hại trên vùng trời phía trên lãnh hải và nội thủy"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trong các tổ chức quốc tế dưới đây, tổ chức nào là tổ chức quốc tế phi chính phủ:", "opts": ["Ngân hàng thế giới", "Hội luật gia dân chủ thế giới", "Liên hợp quốc", "Liên minh châu Âu"], "correct": 1, "inferred": false, "note": ""}, {"q": "Điều ước quốc tế sẽ chấm dứt hiệu lực khi:", "opts": ["Khi một hoặc các bên tuyên bố bãi bỏ hoặc hủy bỏ điều ước quốc tế", "Các bên đã thực hiện xong các quyền và nghĩa vụ trong điều ước", "Các bên thỏa thuận chấm dứt hiệu lực", "Các bên đã thực hiện xong các quyền và nghĩa vụ trong điều ước; khi các bên thỏa thuận với nhau hoặc khi một hoặc các bên tuyên bố bãi bỏ hoặc hủy bỏ điều ước quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Nhận định nào dưới đây là SAI:", "opts": ["Cá nhân và pháp nhân không phải là những chủ thể của luật quốc tế", "Luật quốc tế do chính các chủ thể của luật quốc tế thỏa thuận xây dựng nên", "Luật quốc tế điều chỉnh những quan hệ về chính trị, kinh tế, văn hoá … giữa các chủ thể của luật quốc tế với nhau", "Luật quốc tế xuất hiện cùng với sự hình thành các nhà nước"], "correct": 2, "inferred": false, "note": ""}, {"q": "Điều ước quốc tế đương nhiên chấm dứt hiệu lực trong những trường hợp sau đây:", "opts": ["Khi có chiến tranh xảy ra (điều ước quốc tế sẽ chấm dứt hiệu lực đối với các bên tham chiến).", "Các bên đã thực hiện xong tất cả các quyền và nghĩa vụ đã cam kết trong điều trước trước thời hạn quy định", "Hết thời gian mà các bên thỏa thuận trong điều ước, khi các bên đã thực hiện xong tất cả các quyền và nghĩa vụ đã cam kết trong điều trước trước thời hạn quy định; và khi có chiến tranh xảy ra (điều ước quốc tế sẽ chấm dứt hiệu lực đối với các bên tham chiến).", "Hết thời gian mà các bên thỏa thuận trong điều ước."], "correct": 2, "inferred": false, "note": ""}, {"q": "Biên giới quốc gia trên biển giữa hai quốc gia kề nhau là do:", "opts": ["Không cần biên giới quốc gia", "Do hai quốc gia đó thỏa thuận quy định", "Liên Hiệp quốc quy định", "Bất kỳ một quốc gia nào quy định"], "correct": 1, "inferred": false, "note": ""}, {"q": "Trong mối quan hệ giữa điều ước quốc tế và tập quán quốc tế thì:", "opts": ["Điều ước quốc tế có giá trị pháp lý cao hơn", "Chúng có giá trị pháp lý như nhau nhưng điều ước quốc tế có ưu thế hơn", "Tập quán quốc tế có giá trị pháp lý cao hơn", "Chúng có giá trị pháp lý như nhau nhưng tập quán quốc tế có ưu thế hơn"], "correct": 1, "inferred": false, "note": ""}, {"q": "Có mấy hình thức thực hiện trách nhiệm pháp lý quốc tế?", "opts": ["Bốn loại", "Ba loại", "Năm loại", "Hai loại"], "correct": 3, "inferred": true, "note": "⚠ Đáp án SUY LUẬN – không có trong ngân hàng gốc, cần kiểm tra lại."}, {"q": "Bảo lưu được đặt ra đối với:", "opts": ["Những điều ước đa phương", "Những điều ước cho phép bảo lưu", "Tất cả mọi điều ước", "Những điều ước đa phương không cấm bảo lưu"], "correct": 3, "inferred": false, "note": ""}, {"q": "Nhận định nào dưới đây là đúng về quy chế pháp lý của biên giới quốc gia?", "opts": ["Do Hiến chương Liên Hợp quốc quy định", "Quy chế pháp lý của biên giới quốc gia do pháp luật quốc gia và các điều ước quốc tế về biên giới mà quốc gia ký kết với các nước láng giềng có chung đường biên giới quy định", "Quy chế pháp lý của biên giới quốc gia do các điều ước quốc tế về biên giới mà quốc gia ký kết với các nước láng giềng có chung đường biên giới quy định", "Quy chế pháp lý của biên giới quốc gia do pháp luật quốc gia quy định"], "correct": 1, "inferred": false, "note": ""}, {"q": "Vùng đặc quyền kinh tế là:", "opts": ["Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 24 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý tính từ bờ biển", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý tính từ ranh giới ngoài của lãnh hải", "Vùng biển nằm phía ngoài và tiếp liền với lãnh hải, có chiều rộng không quá 200 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải"], "correct": 3, "inferred": false, "note": ""}, {"q": "Mục đích của quyền ưu đãi và miễn trừ ngoại giao là:", "opts": ["Thúc đẩy quan hệ hữu nghị và phát triển quan hệ kinh tế, văn hóa và khoa học giữa hai nước", "Bảo vệ quyền lợi của nhà nước, công dân, pháp nhân nước cử đại diện", "Tìm hiểu (bằng những phương tiện hợp pháp) điều kiện và tình hình ở nước sở tại đại diện và báo cáo tình hình đó cho nước mình", "tạo điều kiện cho các cơ quan và thành viên của cơ quan hoàn thành một cách có hiệu quả chức năng của họ"], "correct": 3, "inferred": false, "note": ""}, {"q": "Lãnh hải là:", "opts": ["Vùng biển nằm phía ngoài và tiếp liền với vùng tiếp giáp lãnh hải, có chiều rộng không quá 12 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm phía ngoài và tiếp liền với bờ biển, có chiều rộng không quá 12 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm phía ngoài và tiếp liền với nội thủy, có chiều rộng không quá 12 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải.", "Vùng biển nằm phía ngoài và tiếp liền với vùng đặc quyền kinh tế, có chiều rộng không quá 12 hải lý tính từ đường cơ sở dùng để tính chiều rộng lãnh hải."], "correct": 2, "inferred": false, "note": ""}, {"q": "Hệ thống các nguyên tắc cơ bản của luật quốc tế là", "opts": ["Những quy phạm của luật quốc tế", "Những tập quán quốc tế", "Những phương tiện bổ trợ của luật quốc tế", "Những tuyên bố đơn phương của các quốc gia"], "correct": 0, "inferred": false, "note": ""}, {"q": "Hành động đơn phương tuyên bố điều ước đã ký kết hết hiệu lực theo quy định của điều ước gọi là", "opts": ["Tự động chấm dứt điều ước quốc tế", "Bãi bỏ điều ước", "Hủy bỏ điều ước", "Bảo lưu điều ước quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Những nhận định nào dưới đây là ĐÚNG:", "opts": ["Mọi quốc gia đã ký điều ước quốc tế đều phải có nghĩa vụ phê chuẩn điều ước đó", "Để thực hiện pháp luật quốc tế, các quốc gia phải nội luật hóa bằng cách ban hành pháp luật để thực hiện trong phạm vi lãnh thổ của mình", "Tất cả các điều ước quốc tế đều phải trải qua các giai đoạn ký kết giống nhau", "Phê chuẩn và gia nhập đều là sự xác nhận đồng ý ràng buộc của quốc gia đối với một điều ước quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Điều ước quốc tế là:", "opts": ["Là văn bản pháp lý thể hiện sự thỏa thuận giữa các chủ thể luật quốc tế (trước hết và chủ yếu là các quốc gia)", "Là văn bản pháp lý thể hiện sự thỏa thuận giữa các chủ thể luật quốc tế (trước hết và chủ yếu là các quốc gia) được ký kết trên cơ sở tự nguyện, bình đẳng, nhằm ấn định, thay đổi hoặc chấm dứt các quyền và nghĩa vụ đối với nhau trong bang giao quốc tế", "Được ký kết trên cơ sở tự nguyện và bình đẳng,", "Nhằm ấn định, thay đổi hoặc chấm dứt các quyền và nghĩa vụ đối với nhau trong bang giao quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Quốc gia tham gia vào quá trình xây dựng pháp luật quốc tế bằng cách:", "opts": ["Thừa nhận các quy phạm tập quán quốc tế", "Tham gia vào các tổ chức quốc tế liên chính phủ", "Ký kết các điều ước quốc tế", "Ký kết các điều ước quốc tế và thừa nhận các quy phạm tập quán quốc tế"], "correct": 3, "inferred": false, "note": ""}, {"q": "Một cách thức xử sự hình thành trong thực tiễn quan hệ giữa các quốc gia trở thành một tập quán quốc tế khi:", "opts": ["Được các quốc gia tin chắc là xử sự như vậy là đúng về mặt pháp lý", "Được áp dụng lặp đi lặp lại nhiều lần trong thực tiễn, được các quốc gia tự nguyện tuân thủ như là những nghĩa vụ bắt buộc và được các quốc gia tin chắc là xử sự như vậy là đúng về mặt pháp lý", "Được các quốc gia tự nguyện tuân thủ như là những nghĩa vụ bắt buộc", "Được áp dụng lặp đi lặp lại nhiều lần trong thực tiễn"], "correct": 1, "inferred": false, "note": ""}, {"q": "Nguyên tắc nào là hệ quả của nguyên tắc nguyên tắc cấm dùng vũ lực và đe dọa dùng vũ lực", "opts": ["Giải quyết các tranh chấp quốc tế bằng phương pháp hòa bình", "Các dân tộc bình đẳng và có quyền tự quyết", "Bình đẳng về chủ quyền", "Các quốc gia có nghĩa vụ hợp tác với nhau"], "correct": 0, "inferred": false, "note": ""}, {"q": "Trường hợp nào dưới đây chủ thể luật quốc tế được miễn trách nhiệm pháp lý quốc tế?", "opts": ["Chưa gây ra thiệt hại", "Tấn công phòng ngừa trước", "Tự vệ", "Tấn công xâm lược"], "correct": 2, "inferred": false, "note": ""}, {"q": "Phê chuẩn điều ước quốc tế là", "opts": ["Hành vi pháp lý của cơ quan có thẩm quyền của nhà nước chính thức xác nhận điều ước quốc tế đó có hiệu lực đối với mình.", "Hành vi của cơ quan có thẩm quyền của nhà nước chính thức xác nhận văn bản dự thảo là văn bản đã được thỏa thuận", "Hành vi pháp lý của cơ quan có thẩm quyền", "Hành vi của cơ quan có thẩm quyền của nhà nước chính thức xác nhận sự gia nhập của mình vào một điều ước quốc tế"], "correct": 0, "inferred": false, "note": ""}, {"q": "Nói “tổ chức quốc tế liên chính phủ là một chủ thể hạn chế của luật quốc tế” vì:", "opts": ["Nó có chủ quyền quốc gia", "Nó được Liên Hợp quốc thành lập", "Nó được các quốc gia thành lập vì những mục đích nhất định và có quyền năng chủ thể được quy định trong điều ước quốc tế thành lập", "Nó tham gia vào mọi quan hệ pháp luật quốc tế"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trong vùng đặc quyền kinh tế, những lĩnh vực dưới đây, lĩnh vực nào không thuộc quyền tài phán của quốc gia ven biển:", "opts": ["Lắp đặt và sử dụng các đảo nhân tạo, thiết bị và công trình", "Bảo vệ và gìn giữ môi trường biển", "Lắp đặt các tuyến dây cáp và ống dẫn ngầm", "Nghiên cứu khoa học về biển"], "correct": 2, "inferred": false, "note": ""}, {"q": "Hàm ngoại giao là:", "opts": ["Chức vụ bổ nhiệm cho viên chức ngoại giao", "Cấp bậc của người đứng đầu cơ quan đại diện ngoại giao", "Sứ mệnh của viên chức ngoại giao", "Chức danh phong cho công chức ngành ngoại giao"], "correct": 3, "inferred": false, "note": ""}, {"q": "Biên giới quốc gia là:", "opts": ["Ranh giới phân định hoặc giới hạn vùng lòng đất", "Ranh giới phân định lãnh thổ quốc gia", "Ranh giới phân định hoặc giới hạn lãnh thổ quốc gia", "Ranh giới phân định hoặc giới hạn vùng trời quốc gia"], "correct": 2, "inferred": false, "note": ""}, {"q": "Nghĩa vụ khôi phục nguyên trạng là:", "opts": ["Nghĩa vụ bồi thường thiệt hại", "Nghĩa vụ khôi phục lại hiện trạng ban đầu cho quốc gia bị thiệt hại tới mức có thể được.", "Nghĩa vụ khôi phục lại hiện trạng ban đầu cho quốc gia bị thiệt hại", "Một hình thức trả đũa"], "correct": 1, "inferred": false, "note": ""}, {"q": "Có mấy phương pháp xác định đường cơ sở thẳng trong luật quốc tế?", "opts": ["Ba", "Hai", "Một", "Bốn"], "correct": 1, "inferred": false, "note": ""}, {"q": "Khái niệm “chủ quyền quốc gia” được hiểu là:", "opts": ["Quyền độc lập của quốc gia trong lĩnh vực đối ngoại", "Quyền làm chủ của người dân quốc gia đó", "Quyền tối cao của quốc gia trong lĩnh vực đối nội", "Quyền tối cao của quốc gia trong lĩnh vực đối nội và quyền độc lập của quốc gia trong lĩnh vực đối ngoại"], "correct": 3, "inferred": false, "note": ""}, {"q": "Vùng nào dưới đây không phải là lãnh thổ quốc gia:", "opts": ["Vùng lãnh hải", "Vùng nội thủy", "Vùng nước quần đảo", "Vùng tiếp giáp lãnh hải"], "correct": 3, "inferred": false, "note": ""}, {"q": "Thềm lục địa là:", "opts": ["Toàn bộ đáy biển và lòng đất dưới đáy biển", "Toàn bộ đáy biển nằm trên phần kéo dài tự nhiên của lãnh thổ đất liền bên ngoài lãnh hải của quốc gia", "Toàn bộ đáy biển và lòng đất dưới đáy biển nằm trên phần kéo dài tự nhiên của lãnh thổ đất liền bên ngoài lãnh hải của quốc gia cho đến bờ ngoài của rìa lục địa", "Toàn bộ đáy biển và lòng đất dưới đáy biển nằm trên phần kéo dài tự nhiên của lãnh thổ đất liền bên ngoài lãnh hải của quốc gia"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trong vùng nội thủy và lãnh hải, tàu quân sự và tàu Nhà nước phi thương mại:", "opts": ["Được hưởng quyền miễn trừ về tài phán một cách tương đối", "Không hưởng quyền miễn trừ về tài phán", "Được hưởng quyền miễn trừ về tài phán một cách tuyệt đối", "Chỉ được nếu nó đang thực hiện quyền đi qua không gây hại trong lãnh hải"], "correct": 2, "inferred": false, "note": ""}, {"q": "Trường hợp nào dưới đây là một trường hợp ngoại lệ của nguyên tắc Pacta sunt servanda:", "opts": ["Khi quốc gia tham gia không muốn thực hiện điều ước quốc tế đó", "Hoàn cảnh điều kiện thi hành điều ước quốc tế đã thay đổi về cơ bản", "Khi nội dung của điều ước mâu thuẫn với pháp luật trong nước", "Nội dung của điều ước quốc tế trái với những nguyên tắc cơ bản của luật quốc tế"], "correct": 1, "inferred": false, "note": ""}, {"q": "Trong luật quốc tế không thể tồn tại một cơ chế lập pháp quốc tế chung vì:", "opts": ["Luật quốc tế điều chỉnh những quan hệ về chính trị, kinh tế, văn hoá ... giữa các chủ thể của luật quốc tế với nhau", "Trong luật quốc tế không có các biện pháp chế tài", "Luật quốc tế do chính các chủ thể của luật quốc tế thỏa thuận xây dựng nên", "Luật quốc tế xuất hiện cùng với sự hình thành các nhà nước"], "correct": 2, "inferred": false, "note": ""}];
+const PER = 25;
+const LET = ['A','B','C','D'];
+document.getElementById('total').textContent = QUESTIONS.length;
+
+// fixed sections
+const sections = [];
+for(let i=0;i<QUESTIONS.length;i+=PER){
+  sections.push(QUESTIONS.slice(i,i+PER).map((q,j)=>({...q, orig:i+j})));
+}
+
+// per-section runtime state: order(of indices within section) + option perms + answers
+const state = sections.map(sec=>({
+  order: sec.map((_,k)=>k),
+  perms: sec.map(()=>[0,1,2,3]),
+  ans: sec.map(()=>null)   // chosen displayed index or null
+}));
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function shuffleSection(si){
+  state[si].order = shuffle(sections[si].map((_,k)=>k));
+  state[si].perms = sections[si].map(()=>shuffle([0,1,2,3]));
+  state[si].ans = sections[si].map(()=>null);
+}
+// initial shuffle within every section
+sections.forEach((_,si)=>shuffleSection(si));
+
+let current = 0; // 0..sections.length-1 = parts ; sections.length = Tổng hợp
+
+function buildNav(){
+  const nav=document.getElementById('nav');nav.innerHTML='';
+  sections.forEach((sec,si)=>{
+    const b=document.createElement('button');
+    b.textContent='Phần '+(si+1)+' ('+sec.length+')';
+    b.className=(current===si?'active':'');
+    b.onclick=()=>{current=si;render();};
+    nav.appendChild(b);
+  });
+  const s=document.createElement('button');
+  s.textContent='★ Tổng hợp';
+  s.className='sum'+(current===sections.length?' active':'');
+  s.onclick=()=>{current=sections.length;render();};
+  nav.appendChild(s);
+}
+
+function liveStats(si){
+  const a=state[si].ans;let done=0,ok=0,no=0;
+  a.forEach((v,k)=>{if(v!==null){done++;const cor=correctDisplayIdx(si,k);if(v===cor)ok++;else no++;}});
+  return {done,ok,no};
+}
+function correctDisplayIdx(si,k){
+  // position in perm where original correct sits
+  const q=sections[si][k];const perm=state[si].perms[k];
+  return perm.indexOf(q.correct);
+}
+
+function render(){
+  buildNav();
+  const wrap=document.getElementById('wrap');wrap.innerHTML='';
+  if(current===sections.length){renderSummary(wrap);return;}
+  const si=current, sec=sections[si];
+
+  const bar=document.createElement('div');bar.className='bar';
+  bar.innerHTML='<span class="stat" id="ls"></span><span class="spacer"></span>';
+  const sh=document.createElement('button');sh.className='btn btn-shuffle';sh.textContent='🔀 Trộn lại phần này';
+  sh.onclick=()=>{shuffleSection(si);render();};
+  bar.appendChild(sh);
+  wrap.appendChild(bar);
+
+  const res=document.createElement('div');res.id='resultBox';wrap.appendChild(res);
+
+  state[si].order.forEach((k,dispPos)=>{
+    wrap.appendChild(renderCard(si,k,dispPos));
+  });
+
+  const bbar=document.createElement('div');bbar.className='bar bottombar';
+  const sub=document.createElement('button');sub.className='btn btn-submit';sub.textContent='✅ Nộp / Chấm';
+  sub.onclick=()=>grade(si);
+  const rs=document.createElement('button');rs.className='btn btn-reset';rs.textContent='↺ Làm lại';
+  rs.onclick=()=>{state[si].ans=sec.map(()=>null);render();window.scrollTo({top:0,behavior:'smooth'});};
+  bbar.appendChild(sub);bbar.appendChild(rs);
+  const rbot=document.createElement('div');rbot.id='resultBoxBottom';
+  wrap.appendChild(bbar);wrap.appendChild(rbot);
+  updateLive(si);
+}
+
+function renderCard(si,k,dispPos){
+  const q=sections[si][k];const perm=state[si].perms[k];const chosen=state[si].ans[k];
+  const card=document.createElement('div');card.className='card';card.id='q_'+si+'_'+k;
+  let inf=q.inferred?'<span class="tag">suy luận</span>':'';
+  card.innerHTML='<div class="qnum">Câu '+(dispPos+1)+inf+'</div><div class="qtext">'+esc(q.q)+'</div>';
+  perm.forEach((origOpt,disp)=>{
+    const btn=document.createElement('button');btn.className='opt';
+    btn.innerHTML='<span class="lab">'+LET[disp]+'.</span>'+esc(q.opts[origOpt]);
+    if(chosen!==null){
+      btn.classList.add('disabled');
+      const cor=perm.indexOf(q.correct);
+      if(disp===cor)btn.classList.add('correct');
+      else if(disp===chosen)btn.classList.add('wrong');
+    } else {
+      btn.onclick=()=>{state[si].ans[k]=disp;render();
+        setTimeout(()=>{const el=document.getElementById('q_'+si+'_'+k);if(el)el.scrollIntoView({block:'nearest'});},0);};
+    }
+    card.appendChild(btn);
+  });
+  const basis=document.createElement('div');
+  basis.className='basis'+(q.note?' warn':'')+(chosen!==null?' show':'');
+  basis.textContent = q.note ? q.note : ('Đáp án đúng: '+LET[perm.indexOf(q.correct)]);
+  card.appendChild(basis);
+  return card;
+}
+
+function updateLive(si){
+  const s=liveStats(si);const el=document.getElementById('ls');
+  if(el)el.innerHTML='Đã làm <b>'+s.done+'/'+sections[si].length+'</b> · Đúng <b style="color:var(--green)">'+s.ok+'</b> · Sai <b style="color:var(--red)">'+s.no+'</b>';
+}
+
+function grade(si){
+  const sec=sections[si];const a=state[si].ans;const order=state[si].order;
+  let ok=0,no=0,blank=0;const wrong=[];
+  order.forEach((k,disp)=>{
+    if(a[k]===null){blank++;return;}
+    if(a[k]===correctDisplayIdx(si,k))ok++;else{no++;wrong.push((disp+1)+'|'+k);}
+  });
+  const total=sec.length;const pct=Math.round(ok/total*100);
+  const pass=pct>=80;
+  const box=document.getElementById('resultBoxBottom');
+  let wl=wrong.map(w=>{const[n,k]=w.split('|');return '<a onclick="jump('+si+','+k+')">Câu '+n+'</a>';}).join('');
+  box.innerHTML='<div class="result '+(pass?'pass':'fail')+'">'+
+    '<div class="score">'+ok+'/'+total+' ('+pct+'%)</div>'+
+    '<div class="line">Đúng '+ok+' · Sai '+no+' · Chưa làm '+blank+'</div>'+
+    (wrong.length?'<div class="line">Câu sai (bấm để xem lại): <span class="wronglist">'+wl+'</span></div>':'<div class="line">🎉 Không có câu sai!</div>')+
+    '</div>';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function jump(si,k){const el=document.getElementById('q_'+si+'_'+k);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--gold)';setTimeout(()=>el.style.outline='',1500);}}
+
+function renderSummary(wrap){
+  const s=document.createElement('input');s.className='search';s.placeholder='🔎 Tìm câu hỏi theo từ khoá...';
+  s.oninput=()=>filterSummary(s.value);
+  wrap.appendChild(s);
+  const list=document.createElement('div');list.id='sumlist';wrap.appendChild(list);
+  QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='card sum-card';card.dataset.text=q.q.toLowerCase();
+    let inf=q.inferred?'<span class="tag">suy luận</span>':'';
+    let opts=q.opts.map((o,j)=>{
+      const cls=(j===q.correct)?'opt correct disabled':'opt disabled';
+      const lab=(j===q.correct)?'<span class="lab" style="color:var(--green)">'+LET[j]+'.</span>':'<span class="lab">'+LET[j]+'.</span>';
+      return '<div class="'+cls+'">'+lab+esc(o)+'</div>';
+    }).join('');
+    let basis=q.note?'<div class="basis warn show">'+esc(q.note)+'</div>':'<div class="basis show">Đáp án đúng: '+LET[q.correct]+'</div>';
+    card.innerHTML='<div class="qnum">Câu '+(i+1)+inf+'</div><div class="qtext">'+esc(q.q)+'</div>'+opts+basis;
+    list.appendChild(card);
+  });
+}
+function filterSummary(term){
+  const t=term.trim().toLowerCase();
+  document.querySelectorAll('.sum-card').forEach(c=>{
+    const hit = !t || c.dataset.text.includes(t);
+    c.classList.toggle('hidden',!hit);
+    // highlight
+    const qt=c.querySelector('.qtext');const raw=qt.dataset.raw||(qt.dataset.raw=qt.textContent);
+    if(t&&hit){
+      const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+      qt.innerHTML=esc(raw).replace(re,'<mark>$1</mark>');
+    }else{qt.textContent=raw;}
+  });
+}
+function esc(s){return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+render();
+</script>
+</body>
+</html>
